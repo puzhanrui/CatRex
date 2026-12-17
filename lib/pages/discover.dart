@@ -81,7 +81,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
                   if (history.isNotEmpty) ...[
                     const SectionTitle(title: '继续观看'),
                     SizedBox(
-                      height: 190,
+                      height: 212,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -129,7 +129,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
     return GestureDetector(
       onTap: () => _open(h.item),
       child: SizedBox(
-        width: 248,
+        width: 280,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -137,7 +137,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
               borderRadius: BorderRadius.circular(16),
               child: Stack(
                 children: [
-                  SizedBox(width: 248, height: 140, child: NetImage(h.item.heroImage)),
+                  SizedBox(width: 280, height: 158, child: NetImage(h.item.heroImage)),
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
