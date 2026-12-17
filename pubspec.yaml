@@ -13,6 +13,8 @@ dependencies:
   video_player: 2.9.2
   flutter_js: ^0.8.5
   crypto: ^3.0.3
+dependency_overrides:
+  video_player_avfoundation: 2.6.1
 flutter:
   uses-material-design: true
   config:
