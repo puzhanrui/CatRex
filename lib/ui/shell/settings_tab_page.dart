@@ -201,7 +201,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
           ? _buildRow(
               color: const Color(0xFF4A90E2),
               icon: Icons.inventory_2_rounded,
-              title: '资源（订阅与源）',
+              title: '资源库（订阅与源）',
               subtitle: '添加 / 切换猫源与 PY 源、查看当前源站点',
               onTap: () => widget.store.setSelectedTab('resource'),
             )
@@ -340,19 +340,19 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
               color: const Color(0xFF5856D6),
               icon: Icons.description_outlined,
               title: '用户协议',
-              subtitle: 'CatFlix 使用协议',
+              subtitle: 'CatRex 使用协议',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                     builder: (_) => const UserAgreementPage()),
               ),
             )
           : null,
-      _matches('关于 CatFlix', 'CatFlix $kDiagVersion · 部署目标 iOS 15.0')
+      _matches('关于 CatRex', 'CatFlix $kDiagVersion · 部署目标 iOS 15.0')
           ? _buildRow(
               color: const Color(0xFF14B8A6),
               icon: Icons.info_outline,
-              title: '关于 CatFlix',
-              subtitle: 'CatFlix $kDiagVersion · 部署目标 iOS 15.0',
+              title: '关于 CatRex',
+              subtitle: 'CatRex $kDiagVersion · 部署目标 iOS 15.0',
               onTap: null,
               showChevron: false,
             )
@@ -374,7 +374,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
               children: [
                 const Text('设置',
                     style:
-                        TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+                        TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.search,
@@ -474,7 +474,7 @@ class _SettingsTabPageState extends State<SettingsTabPage> {
     return Container(
       decoration: BoxDecoration(
         color: context.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(children: children),
     );

@@ -1703,6 +1703,26 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // CatRex/Rex 播放资源区：线路即资源，资源卡列出
+        // 线路名与集数，当前线路绿色勾选，点卡切换线路。
+        Text('播放资源',
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: context.text1)),
+        const SizedBox(height: 12),
+        for (var i = 0; i < lines.length; i++) ...[
+          _resourceCard(lines[i], i == selected, () {
+            if (i != selected) {
+              setState(() {
+                _selectedLine = i;
+                _rangePage = 0;
+              });
+            }
+          }),
+          const SizedBox(height: 10),
+        ],
+        const SizedBox(height: 8),
         // 标题行：选集 + 横滑区（线路胶囊 → 视图切换 → 正序 pill）。
         Row(
           children: [
@@ -1813,6 +1833,58 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
             ],
           ),
       ],
+    );
+  }
+
+  /// Rex 式播放资源卡：大圆角半透明面，线路名 + 集数，
+  /// 当前线路右侧绿色勾选圆。
+  Widget _resourceCard(DetailLine line, bool selected, VoidCallback onTap) {
+    final label = line.flag.isEmpty ? '线路 ${line.line + 1}' : line.flag;
+    return Container(
+      decoration: _translucentDecoration(radius: 20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          child: Row(
+            children: [
+              Icon(Icons.play_circle_outline_rounded,
+                  size: 26, color: context.text1),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: context.text1)),
+                    const SizedBox(height: 2),
+                    Text('共 ${line.episodes.length} 集',
+                        style:
+                            TextStyle(fontSize: 13, color: context.text2)),
+                  ],
+                ),
+              ),
+              if (selected)
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF30D158),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check,
+                      color: Colors.white, size: 16),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

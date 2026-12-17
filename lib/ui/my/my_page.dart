@@ -386,9 +386,69 @@ class _MyPageState extends State<MyPage> {
               ),
             ),
           ),
+          _statsRow(),
           if (_tab == 'favorite') _favoriteCapsules(),
           if (_tab == 'favorite' && _searching) _searchField(),
           Expanded(child: _tabBody()),
+        ],
+      ),
+    );
+  }
+
+  /// CatRex/Rex 记录页统计卡：大数字 + 标签，点按切子 Tab。
+  Widget _statsRow() {
+    Widget card(String label, int count, String tab, Color color) {
+      final selected = _tab == tab;
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (_tab == tab) return;
+            setState(() => _tab = tab);
+            if (tab == 'follow') {
+              _maybeSyncTrakt();
+              _loadCalendar();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              color: context.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                  color: selected ? color : context.hairline,
+                  width: selected ? 1.4 : 0.8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$count',
+                    style: TextStyle(
+                        color: context.text1,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(label,
+                    style: TextStyle(color: context.text2, fontSize: 14)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Row(
+        children: [
+          card('观看历史', _history.length, 'history',
+              const Color(0xFF8B5CF6)),
+          const SizedBox(width: 12),
+          card('收藏', _favorites.length, 'favorite',
+              const Color(0xFFFA2D55)),
+          const SizedBox(width: 12),
+          card('追剧', _following.length, 'follow',
+              const Color(0xFF0A84FF)),
         ],
       ),
     );

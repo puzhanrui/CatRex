@@ -15,7 +15,7 @@ import '../music/music_resources.dart';
 import '../my/my_page.dart';
 import '../search/search_page.dart';
 import '../../core/models/video_item.dart';
-import '../subscribe/sources_page.dart';
+import '../library/library_page.dart';
 import 'settings_tab_page.dart';
 
 /// R33：4 Tab 悬浮胶囊（照 biecuile 截图）+ 右下角独立圆形搜索按钮。
@@ -51,10 +51,11 @@ class _MainShellState extends State<MainShell> {
   // 媒体图标：biecuile 是圆角方框里的播放三角，Material 里最接近的是
   // smart_display_rounded（圆角矩形 + 播放三角）；我的用爱心，
   // 资源用收件箱（biecuile 是收纳盒/收件箱造型），设置用齿轮。
+  // CatRex/Rex 骨架：发现 / 资源库 / 记录 / 设置 + 独立搜索圆钮。
   static const List<_TabDef> _tabs = <_TabDef>[
-    _TabDef(key: 'media', label: '媒体', icon: Icons.smart_display_rounded),
-    _TabDef(key: 'my', label: '我的', icon: Icons.favorite_rounded),
-    _TabDef(key: 'resource', label: '资源', icon: Icons.inbox_rounded),
+    _TabDef(key: 'media', label: '发现', icon: Icons.explore_rounded),
+    _TabDef(key: 'resource', label: '资源库', icon: Icons.dns_rounded),
+    _TabDef(key: 'my', label: '记录', icon: Icons.history_rounded),
     _TabDef(key: 'settings', label: '设置', icon: Icons.settings_rounded),
   ];
 
@@ -217,19 +218,9 @@ class _MainShellState extends State<MainShell> {
       case 0:
         return HomePage(store: widget.store, cacheStore: widget.cacheStore);
       case 1:
-        return MyPage(store: widget.store, initialTab: _myInitialTab);
+        return LibraryPage(store: widget.store);
       case 2:
-        // R30 修复（用户实报「资源菜单没有变化，里面还是空的」）：
-        // 旧版这里挂的是 MatchResourcesPage 且不传 target——该页是
-        // 「单个影片的匹配线路页」，target 为空时 initState/_load
-        // 双双早退，build 只剩一个假空态，作为 Tab 永远是空的；
-        // 而真正的源管理（订阅与源）却藏在 case 5「设置」下。
-        // 现资源 Tab 直接挂 SourcesPage（添加/切换猫源与 PY 源、
-        // 当前使用标记、当前源站点总览），与 biecuile 资源页同位。
-        // MatchResourcesPage 类保留在 lib/ui/match/，其设计入口是
-        // 带 target 的流程内页（全工程此前仅有此处一处无 target
-        // 的误挂实例化，搜索/详情流程并不经过它，不受影响）。
-        return SourcesPage(store: widget.store);
+        return MyPage(store: widget.store, initialTab: _myInitialTab);
       case 3:
         // R30：设置 Tab 改挂真正的设置页（配置中心/日志中心/缓存/
         // 关于 + 跳回资源页），不再与资源页重复挂同一页。
