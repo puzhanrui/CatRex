@@ -137,6 +137,7 @@ class TmdbService {
       groupKey: title,
       year: year,
       tmdbScore: (m['vote_average'] as num?)?.toDouble(),
+      overview: (m['overview'] ?? '').toString(),
     );
   }
 

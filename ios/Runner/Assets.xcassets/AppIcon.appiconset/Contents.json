@@ -7,7 +7,7 @@
       "size": "60x60"
     },
     {
-      "filename": "icon-60@2x.png",
+      "filename": "icon-60@3x.png",
       "idiom": "iphone",
       "scale": "3x",
       "size": "60x60"
@@ -21,7 +21,8 @@
     {
       "idiom": "ios-marketing",
       "scale": "1x",
-      "size": "1024x1024"
+      "size": "1024x1024",
+      "filename": "icon-1024.png"
     }
   ],
   "info": {

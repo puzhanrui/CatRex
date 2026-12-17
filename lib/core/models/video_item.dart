@@ -30,6 +30,10 @@ class VideoItem {
   /// 轮播回落 pic。
   final String heroPic;
 
+  /// CatRex：简介（TMDB overview；豆瓣/猫源无此字段为空，
+  /// 首页轮播叠加层有才显示，不编造）。
+  final String overview;
+
   const VideoItem({
     required this.id,
     required this.title,
@@ -42,6 +46,7 @@ class VideoItem {
     this.year = '',
     this.tmdbScore,
     this.heroPic = '',
+    this.overview = '',
   }) : groupKey = groupKey ?? title;
 
   static String _firstNonEmpty(
@@ -94,6 +99,7 @@ class VideoItem {
       tmdbScore: (json['tmdbScore'] as num?)?.toDouble(),
       // R64：老缓存无此键即空，轮播回落 pic，不影响旧数据读取。
       heroPic: (json['heroPic'] ?? '').toString(),
+      overview: (json['overview'] ?? '').toString(),
     );
   }
 
@@ -105,6 +111,7 @@ class VideoItem {
     String? year,
     double? tmdbScore,
     String? heroPic,
+    String? overview,
   }) => VideoItem(
         id: id,
         title: title,
@@ -117,6 +124,7 @@ class VideoItem {
         year: year ?? this.year,
         tmdbScore: tmdbScore ?? this.tmdbScore,
         heroPic: heroPic ?? this.heroPic,
+        overview: overview ?? this.overview,
       );
 
   @override

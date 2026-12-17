@@ -802,9 +802,10 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                           height: topInset + (docked ? dockHeight : 48)),
                     ),
                   SliverAppBar(
-                // biecuile：海报约占屏高 55%，标题压在海报底部。
-                expandedHeight: (MediaQuery.of(context).size.height * 0.55)
-                    .clamp(360.0, 440.0)
+                // CatRex/Rex：全屏剧照打底，约占屏高 70%，
+                // 片名/元信息压在剧照底部渐变上。
+                expandedHeight: (MediaQuery.of(context).size.height * 0.70)
+                    .clamp(500.0, 680.0)
                     .toDouble(),
                 pinned: true,
                 backgroundColor: Colors.transparent,
@@ -813,7 +814,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                   padding: const EdgeInsets.only(left: 12),
                   child: _frostedCircleButton(
                     icon: Icons.arrow_back_ios_new,
-                    iconColor: AppTheme.pink,
+                    iconColor: Colors.white,
                     tooltip: '返回',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -853,25 +854,41 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                     children: [
                       Text(
                         displayTitle,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
                           color: Colors.white,
                           shadows: <Shadow>[
                             Shadow(
                                 offset: Offset(0, 1),
-                                blurRadius: 4,
-                                color: Colors.black54),
+                                blurRadius: 10,
+                                color: Color(0x99000000)),
                           ],
                         ),
                       ),
-                      if (_doubanScore != null)
+                      if (_metaParts().isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: _scoreChips(),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            _metaParts().join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white.withOpacity(0.88),
+                              shadows: const <Shadow>[
+                                Shadow(
+                                    offset: Offset(0, 1),
+                                    blurRadius: 8,
+                                    color: Color(0x99000000)),
+                              ],
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -897,10 +914,11 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              Colors.black.withOpacity(0.35),
-                              Colors.black.withOpacity(0.85),
+                              Colors.black.withOpacity(0.30),
+                              Colors.black.withOpacity(0.72),
+                              context.pageBg,
                             ],
-                            stops: const [0.45, 0.75, 1.0],
+                            stops: const [0.42, 0.72, 0.92, 1.0],
                           ),
                         ),
                       ),
@@ -914,30 +932,54 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // 元信息行：共N个盘 · 年份 · 地区 · 分类（有才拼，无则跳过）。
-                      if (infoPending)
-                        const Center(
-                            child: _SkeletonBar(width: 220, height: 11))
-                      else if (_metaParts().isNotEmpty)
-                        Text(
-                          _metaParts().join(' · '),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 12, color: context.text2),
-                        ),
-                      const SizedBox(height: 10),
-                      // 简介 2 行，点击展开/收起（录像里是 2 行）。
+                      // CatRex/Rex：元信息已上移剧照底部；此处
+                      // 简介两行 + 评分行居中（用户图详情页）。
                       _buildDescription(desc, infoPending),
-                      const SizedBox(height: 14),
+                      if (_doubanScore != null ||
+                          widget.target.tmdbScore != null) ...[
+                        const SizedBox(height: 12),
+                        Center(child: _scoreChips()),
+                      ],
+                      const SizedBox(height: 18),
                       // 加载中（骨架期）显示转圈，对齐录像 m001 标题下的 spinner。
                       if (infoPending) ...[
                         const Center(child: CircularProgressIndicator()),
                         const SizedBox(height: 14),
                       ],
-                      // R46 毛玻璃播放按钮：跟随最近播的集（见 _targetForLine）。
-                      _buildPlayButton(lines),
+                      // CatRex/Rex：白色胶囊播放 + 毛玻璃胶囊
+                      // （收藏）同行；其余操作圆钮在下一行。
+                      Row(
+                        children: [
+                          Expanded(child: _buildPlayButton(lines)),
+                          const SizedBox(width: 12),
+                          SizedBox(
+                            height: 56,
+                            child: GlassSurface(
+                              borderRadius: BorderRadius.circular(28),
+                              tintColor: context.isDark
+                                  ? Colors.black
+                                  : Colors.white,
+                              borderColor: context.text1,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18),
+                              child: IconButton(
+                                icon: Icon(
+                                  _favorite
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  size: 24,
+                                  color: _favorite
+                                      ? AppTheme.pink
+                                      : context.text1,
+                                ),
+                                tooltip: _favorite ? '已收藏' : '收藏',
+                                padding: EdgeInsets.zero,
+                                onPressed: _toggleFavorite,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 16),
                       // R46：搜索 / 下载 / 收藏 / 日历 / … 五圆钮等分毛玻璃。
                       _buildActionRow(),
@@ -1065,12 +1107,13 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
   }) {
     return Center(
       child: SizedBox(
-        width: 40,
-        height: 40,
+        width: 44,
+        height: 44,
         child: GlassSurface(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
+          tintColor: Colors.black,
           child: IconButton(
-            icon: Icon(icon, size: 18, color: iconColor),
+            icon: Icon(icon, size: 20, color: iconColor),
             tooltip: tooltip,
             padding: EdgeInsets.zero,
             onPressed: onPressed,
@@ -1545,13 +1588,13 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
         children: [
           Text(
             desc,
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.left,
             maxLines: _descExpanded ? null : 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 13,
-              color: context.text2,
-              height: 1.5,
+              fontSize: 15,
+              color: context.text1.withOpacity(0.88),
+              height: 1.55,
             ),
           ),
           if (collapsible)
@@ -1559,7 +1602,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 _descExpanded ? '收起' : '展开全文',
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.left,
                 style: TextStyle(
                     fontSize: 12,
                     color: context.isDark

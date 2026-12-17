@@ -15,6 +15,7 @@ import '../../data/cache_store.dart' show CacheStore;
 import '../../data/live_registry.dart';
 import '../../data/store.dart';
 import '../../data/subscription_manager.dart';
+import '../../data/user_library.dart';
 import '../../engine/runtime.dart';
 import '../../widgets/cached_cover_image.dart';
 import '../../widgets/glass_surface.dart';
@@ -273,7 +274,7 @@ class _HomePageState extends State<HomePage> {
     // 即时生效（AnimatedBuilder 随任一 listenable 通知重建）。
     return AnimatedBuilder(
       animation: Listenable.merge(
-          [_model, widget.store, AppSettings.instance, LiveRegistry.instance]),
+          [_model, widget.store, AppSettings.instance, LiveRegistry.instance, UserLibrary.instance]),
       builder: (context, _) {
         // R57：当前源是 HTML 网页时媒体页整页显示网页
         //（工具条/桥/嗅探见 html_home_page.dart），豆瓣/TMDB
@@ -323,7 +324,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _content(double statusBarHeight) {
     final hero = _model.section(_sections[0]);
-    final heroItems = hero.take(6).toList();
+    final heroItems = hero.take(10).toList();
     final heroIndex =
         heroItems.isEmpty ? 0 : _heroIndex.clamp(0, heroItems.length - 1);
     final current = heroItems.isEmpty ? null : heroItems[heroIndex];
@@ -356,8 +357,9 @@ class _HomePageState extends State<HomePage> {
                 // 约 1.08×屏宽（414pt 屏约 447pt），旧默认 400pt 偏矮、
                 // 竖版海报被横向裁得更狠；按屏宽比例给高并钳制，
                 // 窄屏不至于过高、宽屏不无限拉长。
-                height: (MediaQuery.of(context).size.width * 1.10)
-                    .clamp(430.0, 470.0)
+                // CatRex/Rex：沉浸式轮播占约 58% 屏高（用户图）。
+                height: (MediaQuery.of(context).size.height * 0.58)
+                    .clamp(470.0, 640.0)
                     .toDouble(),
                 resetKey: '${_model.source}.all',
                 autoScroll: appSettings.carouselAutoScroll,
@@ -486,6 +488,7 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+        _continueWatching(),
         for (final section in _sections) _section(section),
       ],
     );
@@ -1008,9 +1011,10 @@ class _HomePageState extends State<HomePage> {
     final doubanRate = double.tryParse(item.remarks.trim());
     final tmdbScore = item.tmdbScore;
     const textShadow = <Shadow>[
-      Shadow(color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 1)),
+      Shadow(color: Color(0x99000000), blurRadius: 12, offset: Offset(0, 1)),
     ];
     final hasScores = tmdbScore != null || doubanRate != null;
+    // CatRex/Rex 首页：片名大字居中 + 年份 + 简介两行 + 评分 + 圆点。
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1020,26 +1024,52 @@ class _HomePageState extends State<HomePage> {
             key: ValueKey<String>('hero-${item.id}-${item.title}'),
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (item.year.isNotEmpty)
-                Text(item.year,
-                    maxLines: 1,
+              if (item.title.isNotEmpty)
+                Text(item.title,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
                         shadows: textShadow)),
+              if (item.year.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(item.year,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        shadows: textShadow)),
+              ],
+              if (item.overview.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(item.overview.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          color: Colors.white.withOpacity(0.82),
+                          fontSize: 14,
+                          height: 1.45,
+                          shadows: textShadow)),
+                ),
+              ],
               if (hasScores) ...[
-                if (item.year.isNotEmpty) const SizedBox(height: 7),
+                const SizedBox(height: 10),
                 _scoresRow(tmdbScore, doubanRate),
               ],
             ],
           ),
         ),
         if (dotCount > 1) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _dots(dotCount, dotIndex),
         ],
       ],
@@ -1116,25 +1146,168 @@ class _HomePageState extends State<HomePage> {
   /// 轮播 dots：当前页为白色拉长胶囊，其余灰圆点（对标截图）。
   /// R35：改为裸 Row（无外层 Padding），只供 _heroBottomOverlay 叠于海报底部。
   Widget _dots(int count, int current) {
+    // CatRex/Rex：等大圆点，当前页纯白、其余半透白。
     return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < count && i < 8; i++)
-            // R57：对标 biecuile 参考图——当前页胶囊更长（约 20pt）、
-            // 点距更疏，未选中为淡白而非中灰。
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: i == current ? 20 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: i == current
-                    ? Colors.white
-                    : Colors.white.withOpacity(0.35),
-                borderRadius: BorderRadius.circular(3),
-              ),
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < count && i < 10; i++)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: i == current
+                  ? Colors.white
+                  : Colors.white.withOpacity(0.35),
+              shape: BoxShape.circle,
             ),
+          ),
+      ],
+    );
+  }
+
+  /// CatRex/Rex 栏目标题行：小图标 + 粗体栏目名 + 右箭头。
+  Widget _sectionHeader(String title, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 28, 16, 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.text1),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: context.text1,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2)),
+          ),
+          Icon(Icons.chevron_right, size: 22, color: context.text3),
         ],
-      );
+      ),
+    );
+  }
+
+  /// CatRex/Rex 继续观看：横版卡 + 进度时间，数据来自
+  /// UserLibrary.history（真实观看记录，无记录整栏不渲染）。
+  Widget _continueWatching() {
+    final history = UserLibrary.instance.history
+        .where((e) => e.title.isNotEmpty)
+        .take(10)
+        .toList();
+    if (history.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader('继续观看', Icons.play_circle_outline),
+        SizedBox(
+          height: 168,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            itemCount: history.length,
+            itemBuilder: (context, i) {
+              final entry = history[i];
+              final pos = entry.positionSeconds;
+              final clock = pos > 0
+                  ? '${(pos ~/ 3600).toString().padLeft(2, '0')}:'
+                      '${((pos % 3600) ~/ 60).toString().padLeft(2, '0')}:'
+                      '${(pos % 60).toInt().toString().padLeft(2, '0')}'
+                  : '';
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VideoDetailPage(
+                        store: widget.store, target: entry.toVideoItem()),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: SizedBox(
+                    width: 240,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 240,
+                          height: 128,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Container(
+                                  color: context.surface,
+                                  child: entry.pic.isNotEmpty
+                                      ? CachedCoverImage(
+                                          url: entry.pic,
+                                          fit: BoxFit.cover,
+                                          headers: picHeadersFor(entry.pic),
+                                          placeholder: Center(
+                                              child: Icon(
+                                                  Icons.movie_rounded,
+                                                  color: context.text3,
+                                                  size: 28)),
+                                          errorBuilder: (_, __) => Center(
+                                              child: Icon(
+                                                  Icons.movie_rounded,
+                                                  color: context.text3,
+                                                  size: 28)))
+                                      : Center(
+                                          child: Icon(Icons.movie_rounded,
+                                              color: context.text3,
+                                              size: 28)),
+                                ),
+                                const Center(
+                                  child: Icon(Icons.play_arrow,
+                                      color: Colors.white, size: 30),
+                                ),
+                                if (clock.isNotEmpty)
+                                  Positioned(
+                                    right: 10,
+                                    bottom: 8,
+                                    child: Text(clock,
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            shadows: <Shadow>[
+                                              Shadow(
+                                                  color: Color(0x99000000),
+                                                  blurRadius: 8),
+                                            ])),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(entry.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: context.text1,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500)),
+                        if ((entry.episodeName ?? '').isNotEmpty)
+                          Text(entry.episodeName!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: context.text3, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _section(String name) {
@@ -1143,19 +1316,7 @@ class _HomePageState extends State<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          // R57：对标 biecuile 参考图栏目标题（约 24-28pt 粗体，
-          // 旧版 20pt 偏小）；「查看更多」无目标页仍不渲染。
-          padding: const EdgeInsets.fromLTRB(20, 26, 20, 14),
-          child: Text(
-            _sectionTitle(name),
-            style: TextStyle(
-                color: context.text1,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2),
-          ),
-        ),
+        _sectionHeader(_sectionTitle(name), _sectionIcon(name)),
         SizedBox(
           // R57：旧高 212 装不下海报 186+间距 6+标题+年份行
           // （约 225），年份行被裁掉（R54 截图卡片下无年份）；
@@ -1175,6 +1336,13 @@ class _HomePageState extends State<HomePage> {
   /// 栏目标题：TMDB 态加「TMDB 」前缀（对标截图「TMDB 每周趋势」）；
   /// 豆瓣态显示实际抓取的豆瓣栏目名（R32 在豆瓣态仍显示 TMDB 栏目名是错的）。
   /// 本页无栏目更多页，故不渲染「查看更多 >」，不留死按钮。
+  IconData _sectionIcon(String name) {
+    if (name == TmdbService.sectionWeekly) return Icons.trending_up;
+    if (name == TmdbService.sectionToday) return Icons.local_fire_department_outlined;
+    if (name == TmdbService.sectionHotTv) return Icons.tv_outlined;
+    return Icons.movie_outlined;
+  }
+
   String _sectionTitle(String name) {
     if (_model.source == 'tmdb') return 'TMDB $name';
     if (name == TmdbService.sectionTopMovie) return DoubanService.sectionTop;
@@ -1657,10 +1825,10 @@ class _PlatformSheetState extends State<_PlatformSheet> {
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          // 对标 f040 卡片：约 170×52pt。
-                          childAspectRatio: 3.3,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          // CatRex/Rex 资源库：2 列大圆角卡。
+                          childAspectRatio: 1.45,
                         ),
                         itemCount: itemCount,
                         itemBuilder: (_, i) {
@@ -1760,22 +1928,44 @@ class _PlatformSheetState extends State<_PlatformSheet> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => widget.onSelectSite(site),
         child: Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
-            color: context.chip,
-            borderRadius: BorderRadius.circular(12),
+            color: context.text1.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.text1.withOpacity(0.10)),
           ),
-          child: Text(
-            // R77：九宫格原用 displayName 剥掉了「盘/直」等
-            // 源自带前缀（真机帧平台表只剩核心名），改全名。
-            site.fullName,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.dns_outlined, size: 26, color: context.text1),
+                  const Spacer(),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                        color: Color(0xFF34C759), shape: BoxShape.circle),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                site.fullName,
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 3),
+              Text(site.kindLabel,
+                  style: TextStyle(fontSize: 13, color: context.text2),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+            ],
           ),
         ),
       ),
@@ -1788,14 +1978,15 @@ class _PlatformSheetState extends State<_PlatformSheet> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => widget.onSelectSite(site),
         child: Container(
           alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: context.chip,
-            borderRadius: BorderRadius.circular(12),
+            color: context.text1.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.text1.withOpacity(0.10)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1835,14 +2026,15 @@ class _PlatformSheetState extends State<_PlatformSheet> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => widget.onSelectHomeSource('douban'),
         child: Container(
           alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: context.chip,
-            borderRadius: BorderRadius.circular(12),
+            color: context.text1.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.text1.withOpacity(0.10)),
           ),
           child: Row(
             children: [
