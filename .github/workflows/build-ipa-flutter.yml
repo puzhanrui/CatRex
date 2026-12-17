@@ -40,7 +40,7 @@ jobs:
           echo "SERIOUS_PYTHON_VERSION=3.13" >> "$GITHUB_ENV"
           echo "SERIOUS_PYTHON_APP=$GITHUB_WORKSPACE/build/python/app" >> "$GITHUB_ENV"
           echo "SERIOUS_PYTHON_SITE_PACKAGES=$GITHUB_WORKSPACE/build/python/site-packages" >> "$GITHUB_ENV"
-          echo "SERIOUS_PYTHON_BUNDLE_ID=com.catflix.catflix" >> "$GITHUB_ENV"
+          echo "SERIOUS_PYTHON_BUNDLE_ID=com.catrex.app" >> "$GITHUB_ENV"
           echo "SERIOUS_PYTHON_DARWIN_SPM=0" >> "$GITHUB_ENV"
 
       # 架构 §8.2 step2：与本地老版本解耦，固定 Flutter 版本。
@@ -81,7 +81,7 @@ jobs:
           echo "Info.plist CFBundleVersion=$B"
           test "$B" = "64" || { echo "ERROR: Info.plist 版本不是 64"; exit 1; }
           grep -q 'version: 2.0.0+64' pubspec.yaml || { echo "ERROR: pubspec version 不同步"; exit 1; }
-          grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.catflix.catflix;' ios/Runner.xcodeproj/project.pbxproj || { echo "ERROR: Bundle ID 被改"; exit 1; }
+          grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.catrex.app;' ios/Runner.xcodeproj/project.pbxproj || { echo "ERROR: Bundle ID 被改"; exit 1; }
 
       # R29 编译修复：本工程 pbxproj 为手工构造（R28 手加 NodeMobile.framework），
       # 缺 Flutter 3.44 SPM 自动注入所需的标准 PBXFrameworksBuildPhase 关联，
