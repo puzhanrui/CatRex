@@ -1,0 +1,52 @@
+name: Runner
+configs:
+  Debug: debug
+  Release: release
+  Profile: release
+options:
+  bundleIdPrefix: com.catrex
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  Runner:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Runner
+    info:
+      path: Runner/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.catrex.app
+        PRODUCT_NAME: Runner
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        SWIFT_OBJC_BRIDGING_HEADER: Runner/Runner-Bridging-Header.h
+    configFiles:
+      Debug: Flutter/Debug.xcconfig
+      Release: Flutter/Release.xcconfig
+      Profile: Flutter/Release.xcconfig
+    preBuildScripts:
+      - name: Run Script
+        script: /bin/sh "$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" build
+    postBuildScripts:
+      - name: Embed And Thin
+        script: /bin/sh "$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" embed_and_thin
+schemes:
+  Runner:
+    build:
+      targets:
+        Runner: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+    profile:
+      config: Profile
+    analyze:
+      config: Debug
