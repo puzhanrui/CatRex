@@ -41,4 +41,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp CatRex.ipa CatRex-v4.ipa && gh release create v4 CatRex-v4.ipa --title "CatRex v4" --notes "CatRex v4 从零重写：不用 CatFlix 源码，按 Rex 界面复刻。发现/资源库/我的/设置，支持 CMS 源和 JS 猫源/md5 源（Node 服务端源暂不支持）。巨魔安装，iOS 15 起。" || gh release upload v4 CatRex-v4.ipa --clobber
+          cp CatRex.ipa CatRex-v5.ipa && gh release create v5 CatRex-v5.ipa --title "CatRex v5" --notes "CatRex v5 修复黑屏：启动先显示界面、初始化超时兜底、错误中文提示。从零重写：不用 CatFlix 源码，按 Rex 界面复刻。发现/资源库/我的/设置，支持 CMS 源和 JS 猫源/md5 源（Node 服务端源暂不支持）。巨魔安装，iOS 15 起。" || gh release upload v5 CatRex-v5.ipa --clobber
