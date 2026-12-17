@@ -68,7 +68,7 @@ jobs:
       - name: Verify bundled NodeMobile.xcframework
         run: |
           set -e
-          cat Vendor/NodeMobile.xcframework/ios-arm64/NodeMobile.framework/NodeMobile.part-* > Vendor/NodeMobile.xcframework/ios-arm64/NodeMobile.framework/NodeMobile
+          cat Vendor/NodeMobile.parts/NodeMobile.part-* > Vendor/NodeMobile.xcframework/ios-arm64/NodeMobile.framework/NodeMobile
           test -f Vendor/NodeMobile.xcframework/ios-arm64/NodeMobile.framework/NodeMobile
           ls -lh Vendor/NodeMobile.xcframework/ios-arm64/NodeMobile.framework/
 
