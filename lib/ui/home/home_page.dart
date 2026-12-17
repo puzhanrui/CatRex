@@ -1146,13 +1146,14 @@ class _HomePageState extends State<HomePage> {
         Padding(
           // R57：对标 biecuile 参考图栏目标题（约 24-28pt 粗体，
           // 旧版 20pt 偏小）；「查看更多」无目标页仍不渲染。
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 14),
           child: Text(
             _sectionTitle(name),
             style: TextStyle(
                 color: context.text1,
-                fontSize: 25,
-                fontWeight: FontWeight.bold),
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.2),
           ),
         ),
         SizedBox(
@@ -1162,7 +1163,7 @@ class _HomePageState extends State<HomePage> {
           height: 232,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: items.length > 12 ? 12 : items.length,
             itemBuilder: (context, i) => _poster(items[i]),
           ),
@@ -1190,7 +1191,7 @@ class _HomePageState extends State<HomePage> {
       behavior: HitTestBehavior.opaque,
       onTap: () => _onCoverTap(item),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: SizedBox(
           width: 124,
           child: Column(
@@ -1200,7 +1201,7 @@ class _HomePageState extends State<HomePage> {
                 width: 124,
                 height: 186,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   child: Container(
                     color: context.surface,
                     child: item.pic.isNotEmpty
@@ -1234,7 +1235,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 6),
               Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: context.text1, fontSize: 14)),
+                  style: TextStyle(color: context.text1, fontSize: 14, fontWeight: FontWeight.w500)),
               // R34 §九.2：年份行——TMDB 条目有真实年份（release_date /
               // first_air_date），显示在标题下方；豆瓣/缓存无年份时不渲染。
               if (item.year.isNotEmpty)

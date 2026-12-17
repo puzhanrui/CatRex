@@ -257,7 +257,7 @@ class _MainShellState extends State<MainShell> {
 
   Widget _bottomBar(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -296,7 +296,7 @@ class _MainShellState extends State<MainShell> {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: dark
-                  ? Colors.black.withOpacity(0.55)
+                  ? const Color(0xFF17141F).withOpacity(0.62)
                   : Colors.white.withOpacity(0.65),
               borderRadius: BorderRadius.circular(31),
               border: Border.all(
@@ -339,20 +339,19 @@ class _MainShellState extends State<MainShell> {
         child: Material(
           color: Colors.transparent,
           child: Ink(
-            width: 58,
-            height: 58,
+            width: 64,
+            height: 52,
             decoration: selected
                 ? BoxDecoration(
-                    shape: BoxShape.circle,
-                    // R87：选中圆底深色保持实测 (34,34,36)，
-                    // 浅色用 chip 面；选中粉字不变。
+                    // Rex 式选中胶囊：灰底包住图标+文字。
+                    borderRadius: BorderRadius.circular(26),
                     color: context.isDark
-                        ? const Color(0xFF222224)
-                        : context.chip,
+                        ? Colors.white.withOpacity(0.16)
+                        : Colors.black.withOpacity(0.08),
                   )
                 : null,
             child: InkWell(
-              customBorder: const CircleBorder(),
+              customBorder: const StadiumBorder(),
               // text1 深色即白，涟漪深色值与原白色一致。
               splashColor: context.text1.withOpacity(0.10),
               highlightColor: context.text1.withOpacity(0.06),
@@ -364,7 +363,7 @@ class _MainShellState extends State<MainShell> {
                   Icon(
                     tab.icon,
                     size: 24,
-                    color: selected ? AppTheme.pink : context.text1.withOpacity(0.9),
+                    color: selected ? context.text1 : context.text1.withOpacity(0.65),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -374,7 +373,7 @@ class _MainShellState extends State<MainShell> {
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? AppTheme.pink : context.text1.withOpacity(0.9),
+                      color: selected ? context.text1 : context.text1.withOpacity(0.65),
                     ),
                   ),
                 ],

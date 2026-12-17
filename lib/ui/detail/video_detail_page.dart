@@ -1087,7 +1087,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
   ///（全页约 8 个 BackdropFilter）；其余用同色系半透明 + 细亮
   /// 边，选中态保留粉色实底。
   BoxDecoration _translucentDecoration(
-      {double radius = 16, bool selected = false}) {
+      {double radius = 20, bool selected = false}) {
     // R87：未选中半透明面随主题（深色白 0.10/边 0.14 与旧版一致，
     // 浅色改深字色同透明度）；选中粉底+白边两模式不变。
     return BoxDecoration(
@@ -1387,18 +1387,27 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
         onTap = () => _playCard(firstCard!);
       }
     }
+    // Rex 式白色胶囊播放按钮（黑字），禁用态灰底。
     return SizedBox(
       width: double.infinity,
-      height: 52,
-      child: GlassSurface(
-        borderRadius: BorderRadius.circular(26),
-        tintOpacity: onTap == null ? 0.45 : 0.32,
-        tintColor: context.isDark ? Colors.black : Colors.white,
-        borderColor: context.text1,
+      height: 56,
+      child: Container(
+        decoration: BoxDecoration(
+          color: onTap == null
+              ? Colors.white.withOpacity(0.35)
+              : Colors.white,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.18),
+                blurRadius: 16,
+                offset: const Offset(0, 4)),
+          ],
+        ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(28),
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1410,11 +1419,11 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: context.text1))
+                            strokeWidth: 2, color: Colors.black87))
                   else
                     Icon(Icons.play_arrow,
                         size: 22,
-                        color: onTap == null ? context.text3 : context.text1),
+                        color: onTap == null ? Colors.black38 : Colors.black87),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -1425,7 +1434,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color:
-                              onTap == null ? context.text3 : context.text1),
+                              onTap == null ? Colors.black38 : Colors.black87),
                     ),
                   ),
                 ],
@@ -1771,7 +1780,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: _translucentDecoration(selected: selected),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1823,7 +1832,7 @@ class _VideoDetailPageState extends State<VideoDetailPage> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: _translucentDecoration(),
         child: Row(
           mainAxisSize: MainAxisSize.min,
