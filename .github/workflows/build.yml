@@ -29,8 +29,20 @@ jobs:
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -derivedDataPath build/dd build
       - name: Package IPA
         run: |
+          APP=build/dd/Build/Products/Release-iphoneos/CatRex.app
+          ls "$APP"
+          if [ ! -d "$APP/Frameworks/App.framework" ]; then
+            echo "App.framework missing, copying from flutter build output"
+            find build -name App.framework -type d
+            SRC=$(find build/ios -name App.framework -type d | head -1)
+            cp -R "$SRC" "$APP/Frameworks/"
+          fi
+          test -f "$APP/Info.plist"
+          test -d "$APP/Frameworks/App.framework"
+          test -f "$APP/Frameworks/App.framework/flutter_assets/AssetManifest.bin" || test -f "$APP/Frameworks/App.framework/flutter_assets/AssetManifest.json"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
           mkdir -p Payload
-          cp -R build/dd/Build/Products/Release-iphoneos/Runner.app Payload/
+          cp -R "$APP" Payload/
           zip -qry CatRex.ipa Payload
           ls -lh CatRex.ipa
       - uses: actions/upload-artifact@v4
@@ -41,4 +53,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp CatRex.ipa CatRex-v5.ipa && gh release create v5 CatRex-v5.ipa --title "CatRex v5" --notes "CatRex v5 修复黑屏：启动先显示界面、初始化超时兜底、错误中文提示。从零重写：不用 CatFlix 源码，按 Rex 界面复刻。发现/资源库/我的/设置，支持 CMS 源和 JS 猫源/md5 源（Node 服务端源暂不支持）。巨魔安装，iOS 15 起。" || gh release upload v5 CatRex-v5.ipa --clobber
+          cp CatRex.ipa CatRex-v6.ipa && gh release create v6 CatRex-v6.ipa --title "CatRex v6" --notes "CatRex v6 修复黑屏和名字：启动先显示界面、初始化超时兜底、错误中文提示。从零重写：不用 CatFlix 源码，按 Rex 界面复刻。发现/资源库/我的/设置，支持 CMS 源和 JS 猫源/md5 源（Node 服务端源暂不支持）。巨魔安装，iOS 15 起。" || gh release upload v6 CatRex-v6.ipa --clobber

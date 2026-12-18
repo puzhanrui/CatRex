@@ -19,7 +19,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.catrex.app
-        PRODUCT_NAME: Runner
+        PRODUCT_NAME: CatRex
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -27,6 +27,8 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         SWIFT_OBJC_BRIDGING_HEADER: Runner/Runner-Bridging-Header.h
+        INFOPLIST_FILE: Runner/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
     configFiles:
       Debug: Flutter/Debug.xcconfig
       Release: Flutter/Release.xcconfig
