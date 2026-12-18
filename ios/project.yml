@@ -28,6 +28,7 @@ targets:
         CFBundleSignature: "????"
         CFBundleVersion: $(FLUTTER_BUILD_NUMBER)
         LSRequiresIPhoneOS: true
+        FLTEnableImpeller: false
         UILaunchStoryboardName: LaunchScreen
         UIMainStoryboardFile: Main
         UISupportedInterfaceOrientations:

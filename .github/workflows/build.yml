@@ -26,6 +26,9 @@ jobs:
         run: |
           flutter config --no-enable-swift-package-manager
           flutter build ios --release --no-codesign --config-only
+          git checkout -- ios/Runner/AppDelegate.swift ios/Runner/Info.plist || true
+          grep -A1 FLTEnableImpeller ios/Runner/Info.plist
+          grep -c UIApplicationSceneManifest ios/Runner/Info.plist || true
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -derivedDataPath build/dd build
       - name: Package IPA
         run: |
@@ -41,6 +44,9 @@ jobs:
           test -d "$APP/Frameworks/App.framework"
           test -f "$APP/Frameworks/App.framework/flutter_assets/AssetManifest.bin" || test -f "$APP/Frameworks/App.framework/flutter_assets/AssetManifest.json"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :FLTEnableImpeller' "$APP/Info.plist"
+          if /usr/libexec/PlistBuddy -c 'Print :UIApplicationSceneManifest' "$APP/Info.plist" >/dev/null 2>&1; then echo 'scene manifest present, removing for iOS 15 storyboard lifecycle'; /usr/libexec/PlistBuddy -c 'Delete :UIApplicationSceneManifest' "$APP/Info.plist"; fi
+          ls "$APP/Frameworks" || true
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -qry CatRex.ipa Payload
@@ -53,4 +59,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp CatRex.ipa CatRex-v6.ipa && gh release create v6 CatRex-v6.ipa --title "CatRex v6" --notes "CatRex v6 修复黑屏和名字：启动先显示界面、初始化超时兜底、错误中文提示。从零重写：不用 CatFlix 源码，按 Rex 界面复刻。发现/资源库/我的/设置，支持 CMS 源和 JS 猫源/md5 源（Node 服务端源暂不支持）。巨魔安装，iOS 15 起。" || gh release upload v6 CatRex-v6.ipa --clobber
+          cp CatRex.ipa CatRex-v7.ipa && gh release create v7 CatRex-v7.ipa --title "CatRex v7" --notes "CatRex v7 修复黑屏：关闭 Impeller 新渲染（对齐能在 iOS 15.3.1 打开的 CatFlix）、插件静态打包、旧版启动方式。从零重写：不用 CatFlix 源码，按 Rex 界面复刻。发现/资源库/我的/设置，支持 CMS 源和 JS 猫源/md5 源（Node 服务端源暂不支持）。巨魔安装，iOS 15 起。" || gh release upload v7 CatRex-v7.ipa --clobber

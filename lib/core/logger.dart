@@ -4,11 +4,11 @@ import 'package:http/http.dart' as http;
 import 'store.dart';
 
 /// 简单远程日志：上报到用户自己的日志服务，与旧版共用端点，
-/// 标记 CatRex-new-1.0.0 区分。失败静默，绝不影响 App。
+/// 标记 CatRex-new-v7 区分。失败静默，绝不影响 App。
 class RexLogger {
   static const _endpoint = 'https://logs.susu888.us.ci/ingest';
   static const _token = '48a2b061e2639ea9bee325cbea1f7daf9250c6fc5333f3ac';
-  static const appVersion = 'CatRex-new-1.0.0';
+  static const appVersion = 'CatRex-new-v7';
   static final List<Map<String, dynamic>> _queue = [];
   static Timer? _timer;
   static final List<String> recent = [];

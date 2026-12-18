@@ -17,7 +17,7 @@ class AppStore extends ChangeNotifier {
     deviceId = _prefs!.getString('device.id') ?? '';
     if (deviceId.isEmpty) {
       final now = DateTime.now().microsecondsSinceEpoch;
-      deviceId = '${now.toRadixString(16)}-${(now * 2654435761 % 0xffffffff).toRadixString(16)}-catrex';
+      deviceId = 'catrex-new-device';
       await _prefs!.setString('device.id', deviceId);
     }
     history = _readList('history').map((e) => HistoryEntry.fromJson(e)).toList();
